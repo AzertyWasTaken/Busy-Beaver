@@ -6,7 +6,7 @@ export function parse(code) {
 
     for (let i = 0; i < part.length; i++) {
         parsed.push(
-            part[i] === "?" ? null : Array.from(part[i], (c) =>
+            Array.from(part[i], (c) =>
                 c === "-" ? null :
                 c === "R" || c === "L" ? c :
                 Number(c)
@@ -18,7 +18,7 @@ export function parse(code) {
 
 export function unparse(code) {
     return code.map((prod) =>
-        prod === null ? "?" : prod.map((sym) =>
+        prod.map((sym) =>
             sym === null ? "-" : sym
         ).join("")
     ).join("_");

@@ -40,7 +40,7 @@ export function enumerate(maxSize) {
             rule.pop();
         }
 
-        // Start a new production rule
+        // Start a new rule if it is reachable
         if (currSymbol + 1 < code.length) {
             yield* nextRule(currSize, currSymbol + 1, firstMove);
         }

@@ -3,13 +3,21 @@
 ## Update log
 
 - Base template
+- Enumerator
+- Runner
+- TNF enumerator
+- TNF symbol enumerator
+- Cyclers decider
+- Translated cyclers decider
+- Equivalence pruning rules
 
 ## Enumeration
 
-- [ ] Runner
+- [ ] Bouncers decider
 
 ## Documentation
 
-- [ ] Spec
+- [ ] Complete `results.md`
+- [ ] Complete `search.md`
 
 ## Website

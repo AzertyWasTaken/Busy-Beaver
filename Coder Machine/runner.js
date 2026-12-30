@@ -6,6 +6,7 @@ export function newProgram(code, maxSteps) {
 
     let steps = 0;
     let status = "running";
+    let isRecord = true;
 
     function readCell() {
         return (head < 0 ? lTape[-head - 1] : rTape[head]) ?? 0;
@@ -24,39 +25,47 @@ export function newProgram(code, maxSteps) {
 
         // Increment steps count
         steps++;
-        if (steps > maxSteps) {
-            status = "timed out";
-            return;
-        }
+        if (steps > maxSteps) return status = "timed out";
 
         // Get current instruction
         const symbol = readCell();
-        const instruction = code?.[symbol];
+        if (typeof symbol !== "number") return status = "paused";
 
         // Check if the machine halted
-        if (!instruction || instruction.length === 0) {
-            status = "halted";
-            return;
-        }
+        const rule = code?.[symbol];
+        if (!rule || rule.length === 0) return status = "halted";
 
         // Update the machine
-        for (const instr of instruction) {
+        isRecord = false;
+        for (let index = 0; index < rule.length; index++) {
+            const instr = rule[index];
             switch (instr) {
                 case "R": head++; break;
                 case "L": head--; break;
-                default: setCell(instr); break;
+                default: setCell(
+                    instr === null
+                    ? [symbol, index]
+                    : instr
+                ); break;
             }
+            if (
+                head < 0
+                ? head <= -lTape.length - 1
+                : head >= rTape.length
+            ) isRecord = true;
         }
         return;
     }
 
     return {
         step,
-        get steps() {return steps;},
         get status() {return status;},
+        get steps() {return steps;},
+        get symbol() {return readCell();},
         get head() {return head;},
         get tape() {return [...lTape.toReversed(), ...rTape];},
         get offset() {return lTape.length;},
+        get isRecord() {return isRecord},
     };
 }
 
