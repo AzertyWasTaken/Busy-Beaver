@@ -17,6 +17,21 @@ export function newProgram(code, maxSteps) {
 
     const cache = [];
 
+    function cacheBrackets() {
+        let stack = [];
+        for (let index = 0; index < code.length; index++) {
+            const element = code[index];
+            if (element === LOOP_OPEN) {
+                stack.push(index);
+            }
+            else if (element === LOOP_CLOSE) {
+                const match = stack.pop();
+                cache[index] = match;
+                cache[match] = index;
+            }
+        }
+    }
+
     function readCell() {
         return (head < 0 ? lTape[-head - 1] : rTape[head]) ?? 0;
     }
@@ -30,54 +45,11 @@ export function newProgram(code, maxSteps) {
         }
     }
 
-    function findClosingBracket() {
-        const cacheValue = cache[state];
-        if (cacheValue) return cacheValue;
-
-        let stack = 0;
-        for (let index = state + 1; index < code.length; index++) {
-            const element = code[index];
-            if (element === LOOP_OPEN) {
-                stack++;
-            }
-            else if (element === LOOP_CLOSE) {
-                if (stack === 0) {
-                    cache[state] = index;
-                    return index;
-                }
-                stack--;
-            }
-        }
-    }
-
-    function findOpeningBracket() {
-        const cacheValue = cache[state];
-        if (cacheValue) return cacheValue;
-
-        let stack = 0;
-        for (let index = state - 1; index >= 0; index--) {
-            const element = code[index];
-            if (element === LOOP_CLOSE) {
-                stack++;
-            }
-            else if (element === LOOP_OPEN) {
-                if (stack === 0) {
-                    cache[state] = index;
-                    return index;
-                }
-                stack--;
-            }
-        }
-    }
-
     function step() {
         if (status !== "running") return;
 
         // Check if the machine halted
-        if (state >= code.length) {
-            status = "halted";
-            return;
-        }
+        if (state >= code.length) return status = "halted";
 
         // Get current instruction
         const instruction = code[state];
@@ -97,12 +69,14 @@ export function newProgram(code, maxSteps) {
                 steps++;
                 break;
             case LOOP_OPEN:
-                if (readCell() === 0) state = findClosingBracket();
+                if (readCell() === 0) state = cache[state];
                 break;
             case LOOP_CLOSE:
-                if (readCell() === 1) state = findOpeningBracket();
+                if (readCell() === 1) state = cache[state];
                 iterations++;
                 break;
+            case null:
+                return status = "paused";
         }
 
         state++;
@@ -111,6 +85,8 @@ export function newProgram(code, maxSteps) {
         if (iterations > maxSteps) status = "timed out";
         return;
     }
+
+    cacheBrackets();
 
     return {
         step,

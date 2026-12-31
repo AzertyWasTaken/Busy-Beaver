@@ -51,6 +51,9 @@ export function enumerate(maxSize) {
             if (instr === LOOP_OPEN) {
                 // Prevent empty brackets
                 if (currSize >= maxSize - 1) continue;
+
+                // Never executed loops
+                if (prevInstr === LOOP_CLOSE) continue;
             }
 
             const match = stack.at(-1);

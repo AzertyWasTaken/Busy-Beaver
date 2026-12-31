@@ -1,7 +1,7 @@
 "use strict";
 import path from "path";
 import url from "url";
-import {enumerate} from "./enumerator.js";
+import {enumerate} from "./tnfPruning.js";
 import {newProgram} from "./runner.js";
 import {unparse, parse} from "./parser.js";
 import {fileWriter} from "../writer2.js";
